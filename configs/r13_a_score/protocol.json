@@ -1,0 +1,96 @@
+{
+  "stage": "R13-A-SCORE",
+  "date": "2026-12-20",
+  "window_frames": 197,
+  "classification": "exploratory calibration: LatentSync 1.5 + R7.13 adapter vs frozen LatentSync 1.5 on the 8 reused calibration speakers; descriptive; not confirmatory",
+  "design": "one CPU run per adapter seed; each run scores frozen LatentSync 1.5 (R8-B renders) and that seed's adapted renders together, so every seed has the same arm pair and the same SFace common-frame rule; frozen LatentSync is rescored each run as a replay of R8-B-SCORE",
+  "evaluator": "R8-B-SCORE unchanged: same counted substitutions to metric_definitions.py and sync_runner.py (hashes must equal R8-B), same geometry script; the geometry label list holds the two arms of the run",
+  "parent_implementation_sha256": "f993242b32f82ce487da54704959902f0d9d2b1331127b3523eac5f21421fafa",
+  "parent_private_sha256": "ab680845e94a732cdf2b4b5dc1c9874f6f1e469e2292905482577f6ad4a8ee3b",
+  "r8b_private_sha256": "37ef61d453e1ea82c358573304d7dd44b4915d6f815fd0d94d578494fdbc4bd4",
+  "r8b_generation_final_sha256": "1af39e31c61a59c229dd4cc8027914fa9233ce88b8d6b153ca8ad3fcf4086bf6",
+  "r8b_score_final_sha256": "49395beb708596c6f1ae9cf308f91112dbe1ceffc3a2e49d6a2f78100fdb0d92",
+  "r13a_generation": {
+    "42": {
+      "final_zip": "r13a_gen_seed42.zip",
+      "final_sha256": "458d43addb888f6accb7bed66f5b5101985186ce5e1ba832b96e45c446ef0125",
+      "private_sha256": "a1bc1a9df355bfd0dd6649be4540f89e8499f09c1e73475057efaedccd042002",
+      "run": "c544fd64"
+    }
+  },
+  "substitutions": {
+    "source/metric_definitions.py": [
+      [
+        "if len(x)!=200 or len(y)!=200",
+        "if len(x)!=197 or len(y)!=197"
+      ],
+      [
+        "p.shape==(200,20,2)",
+        "p.shape==(197,20,2)"
+      ],
+      [
+        "x.shape==(195,31)",
+        "x.shape==(192,31)"
+      ]
+    ],
+    "source/sync_runner.py": [
+      [
+        "(1,2,16000,128000)",
+        "(1,2,16000,126080)"
+      ],
+      [
+        "assert len(frames)==200 and int(converted[\"nb_read_packets\"])==200",
+        "assert len(frames)==197 and int(converted[\"nb_read_packets\"])==197"
+      ],
+      [
+        "np.array_equal(fr,np.arange(200))",
+        "np.array_equal(fr,np.arange(197))"
+      ],
+      [
+        "==(200,\"25/1\",224,224)",
+        "==(197,\"25/1\",224,224)"
+      ],
+      [
+        "glob(\"*.jpg\")))==200",
+        "glob(\"*.jpg\")))==197"
+      ],
+      [
+        "d.shape==(195,2*VSHIFT+1)",
+        "d.shape==(192,2*VSHIFT+1)"
+      ],
+      [
+        "frames=200,windows",
+        "frames=197,windows"
+      ]
+    ]
+  },
+  "geometry_substitutions": [
+    [
+      "labels=['frozen','lora42','sadtalker'];samples=list(range(8,199,10));assert len(samples)==20",
+      "labels=['__ARMS__'];samples=list(range(8,197,10));assert len(samples)==19"
+    ],
+    [
+      "assert j==200,(str(p),j)",
+      "assert j==197,(str(p),j)"
+    ],
+    [
+      "if validn==200 else None",
+      "if validn==197 else None"
+    ],
+    [
+      "==len(gp)==len(rp)==200:",
+      "==len(gp)==len(rp)==197:"
+    ]
+  ],
+  "r8b_patched_sha256_source": {
+    "source/metric_definitions.py": "693991de99c7acd1d75a82b8c580f10b03af607e21db2f2e91723b0f4aa91f73",
+    "source/sync_runner.py": "0165dccc213c44d4711aaa2f75d0e429706db2f6ea36a2dc90ff36fa011428ff"
+  },
+  "replay": "frozen LatentSync 1.5: per-frame NMLE, PSNR, SSIM, MSE (tolerance 1e-5) and query-level geometry and SyncNet values (1e-6) must equal the R8-B-SCORE archive; SFace is excluded because its common frames depend on the arms scored together; a failure is flagged, thresholds unchanged",
+  "analysis": "speaker means over query1 and query2; paired contrast adapter minus frozen LatentSync; t interval and exact sign flip over 8 speakers; cross-session queries separate; seeds pooled (speaker mean over seeds) only after all seeds are scored, offline, from the archives",
+  "missing": "no imputation",
+  "scientific_go": false,
+  "confirmatory": false,
+  "federation": false,
+  "optimizer_updates": 0
+}

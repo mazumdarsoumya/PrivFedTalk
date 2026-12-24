@@ -1,0 +1,202 @@
+[
+  {
+    "speaker": "HDTF_CAL_001",
+    "query": "query1",
+    "path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "sha256": "dd0cb1cb52b84088bccbc58d2e7fdb50b1f1f34e3d54cfecda3c312632ea4e8b",
+    "start": 87.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "dd0cb1cb52b84088bccbc58d2e7fdb50b1f1f34e3d54cfecda3c312632ea4e8b",
+    "reference_start": 5.0
+  },
+  {
+    "speaker": "HDTF_CAL_001",
+    "query": "query2",
+    "path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "sha256": "dd0cb1cb52b84088bccbc58d2e7fdb50b1f1f34e3d54cfecda3c312632ea4e8b",
+    "start": 105.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "dd0cb1cb52b84088bccbc58d2e7fdb50b1f1f34e3d54cfecda3c312632ea4e8b",
+    "reference_start": 5.0
+  },
+  {
+    "speaker": "HDTF_CAL_002",
+    "query": "query1",
+    "path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "sha256": "4a137916793c623921aba87ee1c636f4c898eee2bb6c2999638623c7ba128c3b",
+    "start": 117.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "4a137916793c623921aba87ee1c636f4c898eee2bb6c2999638623c7ba128c3b",
+    "reference_start": 35.0
+  },
+  {
+    "speaker": "HDTF_CAL_002",
+    "query": "query2",
+    "path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "sha256": "4a137916793c623921aba87ee1c636f4c898eee2bb6c2999638623c7ba128c3b",
+    "start": 135.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "4a137916793c623921aba87ee1c636f4c898eee2bb6c2999638623c7ba128c3b",
+    "reference_start": 35.0
+  },
+  {
+    "speaker": "HDTF_CAL_003",
+    "query": "query1",
+    "path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "sha256": "06e29b161c5925246a63a64ae0c868340beea5baa2974e507eea52792e298e19",
+    "start": 94.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "06e29b161c5925246a63a64ae0c868340beea5baa2974e507eea52792e298e19",
+    "reference_start": 12.0
+  },
+  {
+    "speaker": "HDTF_CAL_003",
+    "query": "query2",
+    "path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "sha256": "06e29b161c5925246a63a64ae0c868340beea5baa2974e507eea52792e298e19",
+    "start": 112.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "06e29b161c5925246a63a64ae0c868340beea5baa2974e507eea52792e298e19",
+    "reference_start": 12.0
+  },
+  {
+    "speaker": "HDTF_CAL_004",
+    "query": "query1",
+    "path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "sha256": "a20ace4da79c75fcaf7238ae56656be7bc4dcced19740a69efd6fa972a93d107",
+    "start": 94.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "a20ace4da79c75fcaf7238ae56656be7bc4dcced19740a69efd6fa972a93d107",
+    "reference_start": 12.0
+  },
+  {
+    "speaker": "HDTF_CAL_004",
+    "query": "query2",
+    "path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "sha256": "a20ace4da79c75fcaf7238ae56656be7bc4dcced19740a69efd6fa972a93d107",
+    "start": 112.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "a20ace4da79c75fcaf7238ae56656be7bc4dcced19740a69efd6fa972a93d107",
+    "reference_start": 12.0
+  },
+  {
+    "speaker": "HDTF_CAL_005",
+    "query": "query1",
+    "path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "sha256": "6f04dbf2bdda37a3b7cedbaff1ae6ba0949a1f9e98a15bbf0bf86fd5d96eecd8",
+    "start": 87.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "6f04dbf2bdda37a3b7cedbaff1ae6ba0949a1f9e98a15bbf0bf86fd5d96eecd8",
+    "reference_start": 5.0
+  },
+  {
+    "speaker": "HDTF_CAL_005",
+    "query": "query2",
+    "path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "sha256": "6f04dbf2bdda37a3b7cedbaff1ae6ba0949a1f9e98a15bbf0bf86fd5d96eecd8",
+    "start": 105.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "6f04dbf2bdda37a3b7cedbaff1ae6ba0949a1f9e98a15bbf0bf86fd5d96eecd8",
+    "reference_start": 5.0
+  },
+  {
+    "speaker": "HDTF_CAL_006",
+    "query": "query1",
+    "path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "sha256": "44c5ba0184c12091f46a090e0cb30f425d06f8e79e950c4a57f70bde7fbf4dfa",
+    "start": 94.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "44c5ba0184c12091f46a090e0cb30f425d06f8e79e950c4a57f70bde7fbf4dfa",
+    "reference_start": 12.0
+  },
+  {
+    "speaker": "HDTF_CAL_006",
+    "query": "query2",
+    "path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "sha256": "44c5ba0184c12091f46a090e0cb30f425d06f8e79e950c4a57f70bde7fbf4dfa",
+    "start": 112.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "44c5ba0184c12091f46a090e0cb30f425d06f8e79e950c4a57f70bde7fbf4dfa",
+    "reference_start": 12.0
+  },
+  {
+    "speaker": "HDTF_CAL_007",
+    "query": "query1",
+    "path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "sha256": "a35fcf66ed976252bef257d6a7bf158c763fafc089031958b50fd8556cfaf915",
+    "start": 94.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "a35fcf66ed976252bef257d6a7bf158c763fafc089031958b50fd8556cfaf915",
+    "reference_start": 12.0
+  },
+  {
+    "speaker": "HDTF_CAL_007",
+    "query": "query2",
+    "path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "sha256": "a35fcf66ed976252bef257d6a7bf158c763fafc089031958b50fd8556cfaf915",
+    "start": 112.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "a35fcf66ed976252bef257d6a7bf158c763fafc089031958b50fd8556cfaf915",
+    "reference_start": 12.0
+  },
+  {
+    "speaker": "HDTF_CAL_008",
+    "query": "query1",
+    "path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "sha256": "c07dbd23d7d424c782f22b0be8e1765dd73c475ae36863fecc8085338ef718a7",
+    "start": 87.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "c07dbd23d7d424c782f22b0be8e1765dd73c475ae36863fecc8085338ef718a7",
+    "reference_start": 5.0
+  },
+  {
+    "speaker": "HDTF_CAL_008",
+    "query": "query2",
+    "path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "sha256": "c07dbd23d7d424c782f22b0be8e1765dd73c475ae36863fecc8085338ef718a7",
+    "start": 105.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "c07dbd23d7d424c782f22b0be8e1765dd73c475ae36863fecc8085338ef718a7",
+    "reference_start": 5.0
+  },
+  {
+    "speaker": "HDTF_CAL_002",
+    "query": "cross",
+    "path": "raw_av/full/nIi3ytc5IY0.mkv",
+    "sha256": "d1f3f68a908a4d53bdc8220a3a05943cefdfe9ed6562e4a428014037443066ac",
+    "start": 20.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "4a137916793c623921aba87ee1c636f4c898eee2bb6c2999638623c7ba128c3b",
+    "reference_start": 35.0
+  },
+  {
+    "speaker": "HDTF_CAL_004",
+    "query": "cross",
+    "path": "raw_av/full/zON4QBas3Tw.mkv",
+    "sha256": "eb388e478419bebd3472354a34c84c71ef5c4e2de0992a657a346791a242f63b",
+    "start": 22.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "a20ace4da79c75fcaf7238ae56656be7bc4dcced19740a69efd6fa972a93d107",
+    "reference_start": 12.0
+  },
+  {
+    "speaker": "HDTF_CAL_006",
+    "query": "cross",
+    "path": "raw_av/full/tUQlOFFCeOY.mkv",
+    "sha256": "f98d293d56d7d71b7d8a3b7097a2361314bb3cf867993f2b6870d7da9fbef157",
+    "start": 22.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "44c5ba0184c12091f46a090e0cb30f425d06f8e79e950c4a57f70bde7fbf4dfa",
+    "reference_start": 12.0
+  },
+  {
+    "speaker": "HDTF_CAL_007",
+    "query": "cross",
+    "path": "raw_av/full/qVApYzjFkmU.mkv",
+    "sha256": "6968f51151394f988cbcdb6bb9c68685b1a4e83eedf4f3b4b6d617af8a8aa1cf",
+    "start": 22.0,
+    "reference_path": "raw_av/full/REDACTED_VIDEO_ID.mkv",
+    "reference_sha256": "a35fcf66ed976252bef257d6a7bf158c763fafc089031958b50fd8556cfaf915",
+    "reference_start": 12.0
+  }
+]

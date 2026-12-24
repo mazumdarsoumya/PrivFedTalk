@@ -1,0 +1,94 @@
+{
+  "stage": "R8-B-SCORE",
+  "date": "2026-12-19",
+  "window_frames": 197,
+  "classification": "exploratory matched scoring of five arms on the reused 8-speaker calibration cohort; descriptive; not confirmatory",
+  "generation_protocol_sha256": "7d5ef6f8f0058dcfd9785817b2750188d62f9ea9aa0094071eae7c776d8250d6",
+  "parent_implementation_sha256": "f993242b32f82ce487da54704959902f0d9d2b1331127b3523eac5f21421fafa",
+  "r8a_generation_metadata_sha256": "f0fb3d4c7e52ef6af0f947747e35548bd1414889e691bf195e9b0b21c0917768",
+  "parent_private_sha256": "ab680845e94a732cdf2b4b5dc1c9874f6f1e469e2292905482577f6ad4a8ee3b",
+  "sad_private_sha256": "a9b86b35c7a446284b86a84357d25708acda42d29fc2c9933ee15edb4841446d",
+  "r8b_private_sha256": "37ef61d453e1ea82c358573304d7dd44b4915d6f815fd0d94d578494fdbc4bd4",
+  "r8b_generation_final_sha256": "1af39e31c61a59c229dd4cc8027914fa9233ce88b8d6b153ca8ad3fcf4086bf6",
+  "r8a_score_final_sha256": "a12dc32440c6497daa2caa6fdaef21c4382c826fa7e02c1820e9d418d33c4e97",
+  "arms": [
+    "frozen",
+    "lora42",
+    "sadtalker",
+    "latentsync15",
+    "wav2lip"
+  ],
+  "window": "first 197 decoded frames of every arm and of the real control; first 126080 samples of aligned and +/-8-frame shifted PCM; native files never edited; cut copies verified frame-by-frame by framemd5",
+  "substitutions": {
+    "source/metric_definitions.py": [
+      [
+        "if len(x)!=200 or len(y)!=200",
+        "if len(x)!=197 or len(y)!=197"
+      ],
+      [
+        "p.shape==(200,20,2)",
+        "p.shape==(197,20,2)"
+      ],
+      [
+        "x.shape==(195,31)",
+        "x.shape==(192,31)"
+      ]
+    ],
+    "source/sync_runner.py": [
+      [
+        "(1,2,16000,128000)",
+        "(1,2,16000,126080)"
+      ],
+      [
+        "assert len(frames)==200 and int(converted[\"nb_read_packets\"])==200",
+        "assert len(frames)==197 and int(converted[\"nb_read_packets\"])==197"
+      ],
+      [
+        "np.array_equal(fr,np.arange(200))",
+        "np.array_equal(fr,np.arange(197))"
+      ],
+      [
+        "==(200,\"25/1\",224,224)",
+        "==(197,\"25/1\",224,224)"
+      ],
+      [
+        "glob(\"*.jpg\")))==200",
+        "glob(\"*.jpg\")))==197"
+      ],
+      [
+        "d.shape==(195,2*VSHIFT+1)",
+        "d.shape==(192,2*VSHIFT+1)"
+      ],
+      [
+        "frames=200,windows",
+        "frames=197,windows"
+      ]
+    ]
+  },
+  "geometry_substitutions": [
+    [
+      "labels=['frozen','lora42','sadtalker'];samples=list(range(8,199,10));assert len(samples)==20",
+      "labels=['frozen','lora42','sadtalker','latentsync15','wav2lip'];samples=list(range(8,197,10));assert len(samples)==19"
+    ],
+    [
+      "assert j==200,(str(p),j)",
+      "assert j==197,(str(p),j)"
+    ],
+    [
+      "if validn==200 else None",
+      "if validn==197 else None"
+    ],
+    [
+      "==len(gp)==len(rp)==200:",
+      "==len(gp)==len(rp)==197:"
+    ]
+  ],
+  "replay": "per-frame NMLE, face/mouth PSNR and SSIM and both-aligned face metrics for frozen, lora42 and sadtalker, frames 0-196, must equal archived R8-A frame_metrics within 1e-5; failure is flagged, thresholds unchanged",
+  "sface": "18 of 19 common samples (frames 8,18,...,188) required",
+  "analysis": "speaker-level means over the two primary queries; paired contrasts lora42 minus each other arm; t interval and exact sign flip over 8 speakers; cross-session separate; no multiplicity adjustment because descriptive",
+  "missing": "no imputation; a speaker enters a metric only when all five arms and both primary queries are valid",
+  "scientific_go": false,
+  "confirmatory": false,
+  "federation": false,
+  "optimizer_updates": 0
+}

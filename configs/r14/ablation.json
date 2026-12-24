@@ -1,0 +1,92 @@
+{
+  "seed": 42,
+  "queries": [
+    "query1",
+    "query2"
+  ],
+  "reference_label": "ref",
+  "runs": [
+    {
+      "name": "base_r4_l10_s60",
+      "rank": 4,
+      "layers": 10,
+      "support_seconds": 60,
+      "tdc_weight": 0.0,
+      "snapshots": {
+        "64": "u64",
+        "256": "ref",
+        "1024": "u1024"
+      }
+    },
+    {
+      "name": "rank1",
+      "rank": 1,
+      "layers": 10,
+      "support_seconds": 60,
+      "tdc_weight": 0.0,
+      "snapshots": {
+        "256": "r1"
+      }
+    },
+    {
+      "name": "rank16",
+      "rank": 16,
+      "layers": 10,
+      "support_seconds": 60,
+      "tdc_weight": 0.0,
+      "snapshots": {
+        "256": "r16"
+      }
+    },
+    {
+      "name": "layers1",
+      "rank": 4,
+      "layers": 1,
+      "support_seconds": 60,
+      "tdc_weight": 0.0,
+      "snapshots": {
+        "256": "l1"
+      }
+    },
+    {
+      "name": "layers16",
+      "rank": 4,
+      "layers": 16,
+      "support_seconds": 60,
+      "tdc_weight": 0.0,
+      "snapshots": {
+        "256": "l16"
+      }
+    },
+    {
+      "name": "support15",
+      "rank": 4,
+      "layers": 10,
+      "support_seconds": 15,
+      "tdc_weight": 0.0,
+      "snapshots": {
+        "256": "s15"
+      }
+    },
+    {
+      "name": "support30",
+      "rank": 4,
+      "layers": 10,
+      "support_seconds": 30,
+      "tdc_weight": 0.0,
+      "snapshots": {
+        "256": "s30"
+      }
+    },
+    {
+      "name": "tdc05",
+      "rank": 4,
+      "layers": 10,
+      "support_seconds": 60,
+      "tdc_weight": 0.5,
+      "snapshots": {
+        "256": "tdc05"
+      }
+    }
+  ]
+}

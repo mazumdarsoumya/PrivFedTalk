@@ -1,0 +1,161 @@
+{
+  "stage": "R14 (ablations)",
+  "date": "2026-12-20",
+  "classification": "exploratory one-factor ablations of the R7.13 recipe on the 8 calibration speakers (development set); descriptive; the R12 recipe stays the locked R7.13 recipe whatever these show",
+  "reference_recipe": "MuseTalk 1.5 frozen; rank-4 LoRA on the last 10 square attn2.to_out.0 projections (64,000 parameters); 256 FP32 AdamW updates, lr 1e-4, clip 1.0; 60 s support; masked L1 mouth-region latent loss; seed 42",
+  "arms": {
+    "u64": "updates 64 (snapshot of the reference run)",
+    "ref": "reference recipe, 256 updates (must decode identically to R7.13 lora42)",
+    "u1024": "updates 1024 (same run continued)",
+    "r1": "rank 1 (16,000 params)",
+    "r16": "rank 16 (256,000 params)",
+    "l1": "last 1 projection only (rank 4)",
+    "l16": "all 16 audio cross-attention projections (rank 4)",
+    "s15": "15 s support (first 15 adjacent pairs)",
+    "s30": "30 s support (first 30 adjacent pairs)",
+    "tdc05": "reference + temporal-difference consistency loss weight 0.5 (historical R7 arm)",
+    "xspk": "specificity control: each speaker rendered with another speaker's reference-recipe adapter (cyclic within lane)"
+  },
+  "seed": 42,
+  "queries": [
+    "query1",
+    "query2"
+  ],
+  "comparators": "frozen MuseTalk and R7.13 lora42 rows from the R8-B-SCORE archive (same evaluator); the ref arm is not rescored if it decodes identically to R7.13 lora42",
+  "scoring": "R8-B-SCORE evaluator unchanged (197-frame window, same patched code hashes), primary queries only, arms scored in shards; SFace common frames depend on the arms in a shard and are reported with that caveat",
+  "analysis": "per arm, speaker-level paired differences vs frozen MuseTalk and vs the reference recipe for mouth PSNR, mouth SSIM, NMLE, SFace, SyncNet margin, lip_corr, temporal jitter error; t intervals and exact sign flip over 8 speakers; descriptive, no selection; dose-response read across rank, layers, updates and support",
+  "prohibitions": [
+    "no query frame as input or target",
+    "no change of the R12 recipe based on these results",
+    "no claim of DP or SecAgg",
+    "no export of media or adapters outside PRIVATE_MEDIA.bin"
+  ],
+  "parent_implementation_sha256": "f993242b32f82ce487da54704959902f0d9d2b1331127b3523eac5f21421fafa",
+  "r713_private_sha256": "ab680845e94a732cdf2b4b5dc1c9874f6f1e469e2292905482577f6ad4a8ee3b",
+  "r713_training_media": {
+    "HDTF_CAL_001": {
+      "reference_sha256": "f18dd3455f763c87daf5545882598b2f1e0c39e1eb3859dbd24659d266fedcad",
+      "support_audio_sha256": "f9c4f8875382fa38730b2e25138c0beffdb52b090c0f0e290a0ebf75a797542f"
+    },
+    "HDTF_CAL_002": {
+      "reference_sha256": "132614016acf0319f3a08979be1df7e66887819b084690a588ab8364bb683127",
+      "support_audio_sha256": "b23210ea19d485a7ed1fd462c9c2941b11232440ed9cd136bdb5b0fd87b21052"
+    },
+    "HDTF_CAL_003": {
+      "reference_sha256": "edaf21ebe566b0811298374751465953011de277d432a31eadd466dc59b96451",
+      "support_audio_sha256": "a360f1319c6df2a3d50c1352c46e133bebda4a028a8ea7633377188f104a88ae"
+    },
+    "HDTF_CAL_004": {
+      "reference_sha256": "b95d944d3df8e363cfa006ea4acdee174e18ac12a0cc24eaa668cb8218520a7a",
+      "support_audio_sha256": "0d212900ca213fdc1adf47823910a771b2c313e8ad0d004ebfd6b6eb549c9d70"
+    },
+    "HDTF_CAL_005": {
+      "reference_sha256": "32990b54afba8014d06b42c03068b4fe98cc773c02148e4bdbe4a9c5e9b695da",
+      "support_audio_sha256": "a98794cd502cc633a90aaaf700b3cb527507446186f9b3ccb3891255b78b259a"
+    },
+    "HDTF_CAL_006": {
+      "reference_sha256": "4d8b5afe8344a8ded7a9f8b81e93a8397c5e50ffd9c2392bc8eb84a131b622d7",
+      "support_audio_sha256": "2ec266b420bc471657692be3e8d52fe59b85c9b8e60b8c8739350a8447c6f55d"
+    },
+    "HDTF_CAL_007": {
+      "reference_sha256": "6f4a37dffa7c162cfc3a9f47d4632e727d0c2be4585f16272f0fcd9064008759",
+      "support_audio_sha256": "cc8f3839dfb17f717c3510299d401526d56a13702ec8c9bd982ec07e2cd1a7e8"
+    },
+    "HDTF_CAL_008": {
+      "reference_sha256": "d24c1272a70f7dcde43daab872a4c5d7e82a914fba27ff5739d873f75b692137",
+      "support_audio_sha256": "d7e7d9249dc9aa7b5b8630fe57f1cdaf131d01f2a7d17255e2e1cf4703061e86"
+    }
+  },
+  "support_decoded_frames_sha256": {
+    "HDTF_CAL_001": "385fa06fde1c682a5633895c05054396bf8eb206a140309d2d82a1a780d3adad",
+    "HDTF_CAL_002": "c0354e2e9ba87af0fb0e6f9aa7dc027b4feae698e8cb48799737ca159f8af619",
+    "HDTF_CAL_003": "59321c2316e32b4cecffaa2372ce574be669d3102d37f5ef34834696577795ae",
+    "HDTF_CAL_004": "c5b8061286b8105a4797e78757f942195bc986fd215a39fc5b50540e0c967e2e",
+    "HDTF_CAL_005": "182d0cea9694693a8ca1e8f413b85f475a5af22b353f341d79ecb31dae5b492c",
+    "HDTF_CAL_006": "2e29078c8d8baab82f35729d6c24da31a82835bd2e8ccbdc3a94350212bb8dc8",
+    "HDTF_CAL_007": "d8f474b4daf17cb62689ed92971b8db28f250c2be92d904f32eac4ea30835606",
+    "HDTF_CAL_008": "7f26d8297ee139022f9ea574cb0b0f205dcc42ee2012dde3c5d00ea2f0c5cdcc"
+  },
+  "r713_lora42_renders": [
+    {
+      "speaker": "HDTF_CAL_001",
+      "query": "query1",
+      "relative_path": "renders/HDTF_CAL_001/query1/lora42.mkv"
+    },
+    {
+      "speaker": "HDTF_CAL_001",
+      "query": "query2",
+      "relative_path": "renders/HDTF_CAL_001/query2/lora42.mkv"
+    },
+    {
+      "speaker": "HDTF_CAL_003",
+      "query": "query1",
+      "relative_path": "renders/HDTF_CAL_003/query1/lora42.mkv"
+    },
+    {
+      "speaker": "HDTF_CAL_003",
+      "query": "query2",
+      "relative_path": "renders/HDTF_CAL_003/query2/lora42.mkv"
+    },
+    {
+      "speaker": "HDTF_CAL_005",
+      "query": "query1",
+      "relative_path": "renders/HDTF_CAL_005/query1/lora42.mkv"
+    },
+    {
+      "speaker": "HDTF_CAL_005",
+      "query": "query2",
+      "relative_path": "renders/HDTF_CAL_005/query2/lora42.mkv"
+    },
+    {
+      "speaker": "HDTF_CAL_007",
+      "query": "query1",
+      "relative_path": "renders/HDTF_CAL_007/query1/lora42.mkv"
+    },
+    {
+      "speaker": "HDTF_CAL_007",
+      "query": "query2",
+      "relative_path": "renders/HDTF_CAL_007/query2/lora42.mkv"
+    },
+    {
+      "speaker": "HDTF_CAL_002",
+      "query": "query1",
+      "relative_path": "renders/HDTF_CAL_002/query1/lora42.mkv"
+    },
+    {
+      "speaker": "HDTF_CAL_002",
+      "query": "query2",
+      "relative_path": "renders/HDTF_CAL_002/query2/lora42.mkv"
+    },
+    {
+      "speaker": "HDTF_CAL_004",
+      "query": "query1",
+      "relative_path": "renders/HDTF_CAL_004/query1/lora42.mkv"
+    },
+    {
+      "speaker": "HDTF_CAL_004",
+      "query": "query2",
+      "relative_path": "renders/HDTF_CAL_004/query2/lora42.mkv"
+    },
+    {
+      "speaker": "HDTF_CAL_006",
+      "query": "query1",
+      "relative_path": "renders/HDTF_CAL_006/query1/lora42.mkv"
+    },
+    {
+      "speaker": "HDTF_CAL_006",
+      "query": "query2",
+      "relative_path": "renders/HDTF_CAL_006/query2/lora42.mkv"
+    },
+    {
+      "speaker": "HDTF_CAL_008",
+      "query": "query1",
+      "relative_path": "renders/HDTF_CAL_008/query1/lora42.mkv"
+    },
+    {
+      "speaker": "HDTF_CAL_008",
+      "query": "query2",
+      "relative_path": "renders/HDTF_CAL_008/query2/lora42.mkv"
+    }
+  ]
+}

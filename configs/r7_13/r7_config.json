@@ -1,0 +1,23 @@
+{
+  "mode": "EXTENSION",
+  "dose_axis": "optimization",
+  "lrs": [
+    0.0001
+  ],
+  "steps": [
+    128,
+    256
+  ],
+  "support_sec": 60.0,
+  "support_levels": [
+    7.5,
+    15.0,
+    30.0,
+    60.0
+  ],
+  "fixed_lr": 0.0001,
+  "fixed_steps": 128,
+  "backbone_commit": "c7513c27150a86d8c11222a5058940269fd06196",
+  "protocol_sha256": "3efd94d4d3f479048c77b2e4bd4d355a79548090b3ec2e3b562ef78fde8f9000",
+  "extension_amendment_sha256": "c288d7b1924672dab922a28174ba7482e23fa47186869afa5635767eb15e67c1"
+}

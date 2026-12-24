@@ -1,0 +1,134 @@
+[
+  {
+    "name": "frozen",
+    "kind": "none",
+    "layers": 0,
+    "rank": 0,
+    "tdc_weight": 0.0,
+    "modules": [],
+    "trainable_parameters": 0,
+    "raw_fp32_payload_bytes": 0
+  },
+  {
+    "name": "lora_medium_r4",
+    "kind": "lora",
+    "layers": 10,
+    "rank": 4,
+    "tdc_weight": 0.0,
+    "modules": [
+      [
+        "up_blocks.1.attentions.0.transformer_blocks.0.attn2.to_out.0",
+        1280,
+        1280
+      ],
+      [
+        "up_blocks.1.attentions.1.transformer_blocks.0.attn2.to_out.0",
+        1280,
+        1280
+      ],
+      [
+        "up_blocks.1.attentions.2.transformer_blocks.0.attn2.to_out.0",
+        1280,
+        1280
+      ],
+      [
+        "up_blocks.2.attentions.0.transformer_blocks.0.attn2.to_out.0",
+        640,
+        640
+      ],
+      [
+        "up_blocks.2.attentions.1.transformer_blocks.0.attn2.to_out.0",
+        640,
+        640
+      ],
+      [
+        "up_blocks.2.attentions.2.transformer_blocks.0.attn2.to_out.0",
+        640,
+        640
+      ],
+      [
+        "up_blocks.3.attentions.0.transformer_blocks.0.attn2.to_out.0",
+        320,
+        320
+      ],
+      [
+        "up_blocks.3.attentions.1.transformer_blocks.0.attn2.to_out.0",
+        320,
+        320
+      ],
+      [
+        "up_blocks.3.attentions.2.transformer_blocks.0.attn2.to_out.0",
+        320,
+        320
+      ],
+      [
+        "mid_block.attentions.0.transformer_blocks.0.attn2.to_out.0",
+        1280,
+        1280
+      ]
+    ],
+    "trainable_parameters": 64000,
+    "raw_fp32_payload_bytes": 256000
+  },
+  {
+    "name": "lora_medium_r4_tdc",
+    "kind": "lora",
+    "layers": 10,
+    "rank": 4,
+    "tdc_weight": 0.5,
+    "modules": [
+      [
+        "up_blocks.1.attentions.0.transformer_blocks.0.attn2.to_out.0",
+        1280,
+        1280
+      ],
+      [
+        "up_blocks.1.attentions.1.transformer_blocks.0.attn2.to_out.0",
+        1280,
+        1280
+      ],
+      [
+        "up_blocks.1.attentions.2.transformer_blocks.0.attn2.to_out.0",
+        1280,
+        1280
+      ],
+      [
+        "up_blocks.2.attentions.0.transformer_blocks.0.attn2.to_out.0",
+        640,
+        640
+      ],
+      [
+        "up_blocks.2.attentions.1.transformer_blocks.0.attn2.to_out.0",
+        640,
+        640
+      ],
+      [
+        "up_blocks.2.attentions.2.transformer_blocks.0.attn2.to_out.0",
+        640,
+        640
+      ],
+      [
+        "up_blocks.3.attentions.0.transformer_blocks.0.attn2.to_out.0",
+        320,
+        320
+      ],
+      [
+        "up_blocks.3.attentions.1.transformer_blocks.0.attn2.to_out.0",
+        320,
+        320
+      ],
+      [
+        "up_blocks.3.attentions.2.transformer_blocks.0.attn2.to_out.0",
+        320,
+        320
+      ],
+      [
+        "mid_block.attentions.0.transformer_blocks.0.attn2.to_out.0",
+        1280,
+        1280
+      ]
+    ],
+    "trainable_parameters": 64000,
+    "raw_fp32_payload_bytes": 256000
+  }
+]

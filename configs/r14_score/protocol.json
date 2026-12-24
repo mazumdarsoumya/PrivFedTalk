@@ -1,0 +1,101 @@
+{
+  "stage": "R14-SCORE",
+  "date": "2026-12-20",
+  "window_frames": 197,
+  "classification": "exploratory development-set ablations; descriptive; R12 recipe unchanged whatever these show",
+  "shards": {
+    "1": [
+      "ref",
+      "u64",
+      "u1024"
+    ],
+    "2": [
+      "r1",
+      "r16",
+      "l1"
+    ],
+    "3": [
+      "l16",
+      "s15",
+      "s30"
+    ],
+    "4": [
+      "tdc05",
+      "xspk"
+    ]
+  },
+  "amendment_1": "Before any R14 output was scored: the R14 reference arm did not decode bit-identically to R7.13 lora42 (0/16). Its training trace matches R7.13 step for step (same frames, same order, all 8 speakers) with loss differences of at most 8.3e-7, present from the first forward pass before any update, i.e. last-bit float32 differences from the Kaggle GPU environment, not the ablation code. The bit-exact render check is replaced by a metric replay fixed now: the ref arm is scored, and per speaker (mean of query1 and query2) |ref - R7.13 lora42| must be <= 0.05 dB mouth PSNR, <= 1e-4 NMLE and <= 0.10 SyncNet margin (about 1/14, 1/27 and 1/2 of the smallest R7.13 effects or seed spreads of interest). Ablation contrasts are taken against the ref arm scored in the same evaluator, and against frozen MuseTalk from R8-B-SCORE.",
+  "parent_implementation_sha256": "f993242b32f82ce487da54704959902f0d9d2b1331127b3523eac5f21421fafa",
+  "parent_private_sha256": "ab680845e94a732cdf2b4b5dc1c9874f6f1e469e2292905482577f6ad4a8ee3b",
+  "r14_gen_final_sha256": "609a60dd66bec7ec3ae6f552e8250a6f1b6c9e360400e0845bb55e628fd73b6e",
+  "r14_private_sha256": "a383d23ace34996d817fe10984ccaa5e0ec3b3b298c7963033d355f052182280",
+  "substitutions": {
+    "source/metric_definitions.py": [
+      [
+        "if len(x)!=200 or len(y)!=200",
+        "if len(x)!=197 or len(y)!=197"
+      ],
+      [
+        "p.shape==(200,20,2)",
+        "p.shape==(197,20,2)"
+      ],
+      [
+        "x.shape==(195,31)",
+        "x.shape==(192,31)"
+      ]
+    ],
+    "source/sync_runner.py": [
+      [
+        "(1,2,16000,128000)",
+        "(1,2,16000,126080)"
+      ],
+      [
+        "assert len(frames)==200 and int(converted[\"nb_read_packets\"])==200",
+        "assert len(frames)==197 and int(converted[\"nb_read_packets\"])==197"
+      ],
+      [
+        "np.array_equal(fr,np.arange(200))",
+        "np.array_equal(fr,np.arange(197))"
+      ],
+      [
+        "==(200,\"25/1\",224,224)",
+        "==(197,\"25/1\",224,224)"
+      ],
+      [
+        "glob(\"*.jpg\")))==200",
+        "glob(\"*.jpg\")))==197"
+      ],
+      [
+        "d.shape==(195,2*VSHIFT+1)",
+        "d.shape==(192,2*VSHIFT+1)"
+      ],
+      [
+        "frames=200,windows",
+        "frames=197,windows"
+      ]
+    ]
+  },
+  "geometry_substitutions": [
+    [
+      "labels=['frozen','lora42','sadtalker'];samples=list(range(8,199,10));assert len(samples)==20",
+      "labels=['__ARMS__'];samples=list(range(8,197,10));assert len(samples)==19"
+    ],
+    [
+      "assert j==200,(str(p),j)",
+      "assert j==197,(str(p),j)"
+    ],
+    [
+      "if validn==200 else None",
+      "if validn==197 else None"
+    ],
+    [
+      "==len(gp)==len(rp)==200:",
+      "==len(gp)==len(rp)==197:"
+    ]
+  ],
+  "r8b_patched_sha256_source": {
+    "source/metric_definitions.py": "693991de99c7acd1d75a82b8c580f10b03af607e21db2f2e91723b0f4aa91f73",
+    "source/sync_runner.py": "0165dccc213c44d4711aaa2f75d0e429706db2f6ea36a2dc90ff36fa011428ff"
+  },
+  "analysis": "offline: per arm, speaker means over query1 and query2; paired differences vs ref and vs frozen MuseTalk (R8-B-SCORE rows); t intervals and exact sign flip; SFace caveat: common frames depend on the arms of a shard"
+}
