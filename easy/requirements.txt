@@ -1,0 +1,12 @@
+# Tested with Python 3.13 on a CPU, December 2026. Install PyTorch for your GPU first if you have one: https://pytorch.org
+torch==2.15.0
+torchvision==0.29.2
+diffusers==0.35.2
+transformers==5.27.1
+safetensors==0.8.0
+huggingface-hub==2.5.0
+librosa==1.1.0
+einops==0.8.2
+numpy==2.5.3
+pillow==13.0.0.post1
+opencv-contrib-python==5.0.0.93

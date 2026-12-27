@@ -1,168 +1,222 @@
 # PrivFedTalk
 
-Client-local low-rank personalization of a frozen MuseTalk 1.5 talking-head generator, with a federated adapter-aggregation study.
+One minute of video is enough to teach a talking-face model how one person's mouth looks. It can be done on that person's own machine, with a file of 256 kB.
 
-This repository holds the code, configurations and protocol files behind the paper "PrivFedTalk: Client-Local Low-Rank Personalization of a Frozen Talking-Head Generator, with a Federated Adapter-Aggregation Study" (submitted to IEEE Transactions on Multimedia). The logged results (training traces, per-frame and per-query metrics, analysis files, environment records) are in the companion `results.zip`. No media, no model weights and no adapters are in either package.
+PrivFedTalk takes a public model (MuseTalk 1.5), leaves it frozen, and trains a very small add-on for one person. It then measures how early or late the lips are and corrects that. We also tested whether people gain anything by sharing their add-ons through a server. In our test they did not.
 
-## What the method does
+Note: there are two versions of this paper. The results of version 1 (April 2026) are not valid. This page describes version 2. See [the two versions](#the-two-versions-of-the-paper).
 
-The MuseTalk 1.5 U-Net, VAE and Whisper encoder stay frozen. A rank-4 LoRA update, scaled by 1/r, is added to the output projection (`attn2.to_out.0`) of the last 10 of the 16 audio cross-attention blocks: 64,000 parameters, 256 kB in FP32. The adapter is trained on the client for 256 AdamW updates (learning rate 1e-4, gradient clipping 1.0) with a masked L1 loss on the lower half of the latent, using 60 s of the target speaker. Each update uses one adjacent frame pair. For deployment the adapter is merged into the weights, so inference cost equals the frozen model.
+![System](docs/media/system.png)
 
-## Repository layout
+## See the timing problem
 
-```
-src/common/                    metric definitions, SyncNet runner, SFace helpers, analysis,
-                               historical_r7/ (adapter, loss and training code: r723_extension.py)
-src/r7_13_musetalk_lora/       R7.13 runner: adapter training (3 seeds), rendering, scoring (Table I)
-src/r14_ablation/              R14 one-factor ablations and specificity control (Table III)
-src/comparators/               R8-B LatentSync 1.5 and Wav2Lip rendering (Table II)
-src/r13_latentsync_lora/       R13-A LoRA on LatentSync 1.5 (transfer study)
-src/scoring/                   R8-B, R13-A and R14 CPU scoring orchestrators and analysis
-configs/<study>/               PROTOCOL.md and protocol.json for each study (locked settings)
-scripts/reproduce_tables.py    rebuilds the paper tables from results.zip on CPU
-scripts/compute_complexity.py  parameter and FLOP counts (Table IV)
-```
+![Mouth opening of the real recording and of the output, before and after the timing correction](docs/media/mouth_timing.gif)
 
-The federated study (R9-B) and the SadTalker arm (R8-A) ran from earlier packages whose source is recorded inside their run folders in `results.zip`. The R15 confirmatory runner, its locked analysis script and the numeric archives are kept private with the cohort file; their SHA-256 hashes are listed in the results README.
+The black line is how far the real mouth is open. The blue line is the mouth that PrivFedTalk made, for a new speaker (020), played at half speed. The lips come two frames off. Moving the video by two frames brings the lines closer (correlation 0.40 to 0.45 on this clip). The blue line also stays lower than the black one, because the add-on makes the mouth move a little less than in real life. These are measured values, and the same clip is shown in the paper. There is also an [mp4 version](docs/media/mouth_timing.mp4).
 
-## Tested hardware and software
+## Results on people the method had never been tuned on
 
-Every number in the paper was produced on Kaggle with 2 x NVIDIA Tesla T4 (15 GiB each), Python 3.10, FP32:
+The method was built on eight speakers. The rules of the main tests were written down first, and then it was tested on 32 other speakers.
 
-| Component | PyTorch | CUDA | cuDNN |
+| Question | Before | After | People who improved |
 |---|---|---|---|
-| MuseTalk 1.5 (training, rendering, ablations) | 2.0.1+cu118 | 11.8 | 8.7.0 |
-| LatentSync 1.5 (comparator, R13-A) | 2.5.1+cu121 | 12.1 | as shipped with the wheel |
-| Scoring (DWPose, SFace/YuNet, SyncNet) | 2.0.1 | CPU only | |
+| Is the mouth shape closer to the real one? (landmark error, lower is better) | 0.0549 | 0.0524 | 29 of 32 |
+| Is the mouth picture closer? (PSNR, dB) | 21.40 | 22.02 | 32 of 32 |
+| Are the lips on time after the correction? (SyncNet margin) | 4.31 | 8.51 | 26 of 28 |
 
-Pinned commits and weights:
+![SyncNet margin of every held-out speaker before and after the timing correction](docs/media/result_timing.png)
 
-- MuseTalk code `c7513c27150a86d8c11222a5058940269fd06196`; Hugging Face `TMElyralab/MuseTalk` revision `c9ac4cdcedcae22c186fbbf67261961e246c4760`; `stabilityai/sd-vae-ft-mse` `31f26fdeee1355a5c34592e401dd41e45d25a493`; `openai/whisper-tiny` `169d4a4341b33bc18d8881c4b69c2e104e1cc0af`; `yzd-v/DWPose` `1a7144101628d69ee7a3768d1ee3a094070dc388`. SHA-256 hashes of every weight file are in `configs/r7_13/model_hashes.json`.
-- LatentSync `a229c3948406bc2cf6eaf4873e662e70c6a04746` (stage2.yaml, 20 steps, guidance 1.5, seed 42).
-- Wav2Lip `bac9a81e63ecc153202353372e5724b83d9e6322` (wav2lip_gan.pth).
-- SadTalker `28b8dfc2ebed9a00238090e5d46329cb77643207` (512 px, no enhancer, pose style 0, expression scale 1, batch 2, seed 42).
-- SyncNet (syncnet_python) `907c0b579c2e2d83f0eae1b2ac9e720cde4e5623`, VSHIFT 15.
+![Change of every held-out speaker after personalization](docs/media/result_personalization.png)
 
-### NVIDIA L40S (48 GB) and other Ampere or Ada GPUs
+The second chart shows all 32 speakers, including the three whose mouth shape got worse (red crosses). The first has 28, because the timing score did not work on the real videos of the other four.
 
-These cards were not tested. The steps below are what we expect to work, and results may differ in the last floating-point digits from the T4 runs (we saw training-loss differences up to 8.3e-7 between two Kaggle GPU images).
+## Sample frames
 
-```bash
-conda env create -f environment.yml        # Python 3.10, PyTorch 2.0.1+cu118
-conda activate privfedtalk
-python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.get_device_name(0))"
-```
+![Real frames and outputs for four held-out speakers](docs/media/frames_personalization.jpg)
 
-PyTorch 2.0.1+cu118 supports Ampere (sm_80, sm_86) and Ada (sm_89) with an NVIDIA driver of version 520 or newer. Keep FP32 and deterministic settings to reproduce the paper:
+From left to right for each person: real frame, frozen MuseTalk, personalized, personalized with the timing correction. Speakers and frames were chosen by a fixed rule before anyone looked at them, so weak examples are included. Look at the closed lips of the real person in the upper rows of 020 and 026: the last column comes closer.
 
-```bash
-export CUBLAS_WORKSPACE_CONFIG=:4096:8
-export PYTHONHASHSEED=42
-```
+![The same frames from five generators](docs/media/frames_generators.jpg)
 
-For LatentSync, create a second environment with `requirements-latentsync.txt`.
+The same moments from five generators. LatentSync 1.5 and VideoReTalking show sharper lips and teeth in several frames.
 
-## Data
+All columns except "Real" are synthetic. The frames are cropped or generated from the public [HDTF dataset](https://github.com/MRzzm/HDTF) (CC BY 4.0). The people shown did not take part in this project and do not endorse it.
 
-1. HDTF: obtain the video list from the HDTF repository (https://github.com/MRzzm/HDTF) and download the source videos under the dataset's terms. The scripts expect a folder with `source_manifest.csv` and `raw_av/full/<video>.mkv`.
-2. Calibration cohort: the paper uses eight speakers, HDTF_CAL_001 to HDTF_CAL_008. The file that maps these pseudonyms to HDTF source videos and time windows (`approved_calibration_cohort.csv`) holds real names and is not in this repository. `configs/r7_13/tasks.json` lists, for each pseudonym, the reference, support and query start times and the SHA-256 of the source file, with video identifiers redacted. The mapping is available on request (see below).
-3. Preprocessing is run by the stage runners themselves: 25 fps, 512-pixel letterbox, FFV1 video and 16 kHz PCM audio, 60 s support, two 8 s queries (200 frames) per speaker and one cross-session query for four speakers. The exact ffmpeg commands are logged in each run's `media_preparation.log` in `results.zip`.
+## A video made from one photo
 
-## Running the studies
+![Talking video made from one photo of the first author](docs/media/photo_demo.gif)
 
-The stage runners were written for Kaggle notebooks. They read inputs below an input root, write a result folder below an output root, use `/kaggle/temp` as scratch, verify SHA-256 checksums of every package and input before running, and keep media and adapters in a separate `*_PRIVATE_MEDIA` archive. On another machine create the scratch folder first (`sudo mkdir -p /kaggle/temp && sudo chown $USER /kaggle/temp`) and pass your own roots.
+[Watch it with sound (mp4)](docs/media/photo_demo.mp4). This is real output of the script below, made from one photo of Soumya Mazumdar, who agreed to it. The voice is a computer voice. No add-on was used, because one photo is not enough to train one. You can see what is then missing: the model does not know his beard and blurs it.
 
-Each runner needs its protocol files next to it (copy `configs/<study>/*` into the stage folder together with `src/common`), as the checksum manifests in the run folders of `results.zip` record.
+## Try it with your own photo
+
+You do not need any file from us for this. You need Python, git, ffmpeg and about 5 GB of free disk space. A graphics card (GPU) makes it fast. Without one, a 5 second video took about 33 minutes on a 2-core computer.
+
+1. Get the code and install it.
 
 ```bash
-# Table I: adapter training and rendering, seeds 42, 123, 2026 (GPU), then scoring (CPU)
-python src/r7_13_musetalk_lora/run.py GEN   /path/to/inputs /path/to/outputs /path/to/hdtf "" 36000
-python src/r7_13_musetalk_lora/run.py SCORE /path/to/inputs /path/to/outputs /path/to/hdtf /path/to/R7_13_GEN_PRIVATE_MEDIA.zip 36000
-
-# Table II: LatentSync 1.5 and Wav2Lip renders (GPU), then five-arm scoring (CPU)
-python -c "import sys; sys.path.insert(0,'src/comparators'); import run_r8b; run_r8b.main('/path/to/inputs','/path/to/outputs','/path/to/hdtf',('latentsync15','wav2lip'),'/path/to/wav2lip_gan.pth')"
-python -c "import sys; sys.path.insert(0,'src/scoring'); import orchestrate_r8b_score as o; o.main('/path/to/inputs','/path/to/outputs','/path/to/hdtf')"
-
-# Table III: ablations (GPU), then four scoring shards (CPU)
-python -c "import sys; sys.path.insert(0,'src/r14_ablation'); import r14_gen; r14_gen.main('/path/to/inputs','/path/to/outputs')"
-for s in 1 2 3 4; do
-  python -c "import sys; sys.path.insert(0,'src/scoring'); import orchestrate_r14_score as o; o.main('/path/to/inputs','/path/to/outputs',$s)"
-done
-
-# LatentSync transfer study: training and merged-weight rendering (GPU), then scoring (CPU)
-python -c "import sys; sys.path.insert(0,'src/r13_latentsync_lora'); import r13a_gen; r13a_gen.main('/path/to/inputs','/path/to/outputs',[42])"
-python -c "import sys; sys.path.insert(0,'src/scoring'); import orchestrate_r13a_score as o; o.main('/path/to/inputs','/path/to/outputs',42)"
+git clone https://github.com/mazumdarsoumya/PrivFedTalk.git
+cd PrivFedTalk
+pip install -r easy/requirements.txt
+python easy/privfedtalk_easy.py setup
 ```
 
-### Batch size, precision and multiple GPUs
+The last command downloads the public MuseTalk code and weights (about 4 GB) and checks that they are the version used in the paper.
 
-- Batch: one adjacent frame pair per update on every card. The paper's results depend on this schedule, so we give no larger-batch setting for 24, 48 or 80 GB cards. A 24 GB card has room for the MuseTalk recipe (the T4 runs used 15 GiB cards). LatentSync adapter training reserved 11.4 GiB peak on a T4. MuseTalk peak memory was not logged.
-- Precision: FP32 only. Mixed precision is not implemented and was not tested.
-- Multiple GPUs: the runners start one worker process per visible GPU and split the speakers into lanes (for example 001, 003, 005, 007 on GPU 0). There is no data-parallel training. Select GPUs with `CUDA_VISIBLE_DEVICES`.
+2. Choose a photo. Use a clear front view with the mouth closed, good light and nothing in front of the face.
 
-### Measured time on 2 x T4
+3. Choose a sound file with clear speech and no music.
 
-| Step | Time |
-|---|---|
-| MuseTalk adapter training | about 0.55 s per update, about 2.3 min per 256-update adapter |
-| MuseTalk rendering, 200 frames | about 69 s |
-| R14 ablation generation (22,528 updates, 176 renders) | about 3.8 h |
-| LatentSync adapter training | 5.7 to 6.1 s per update, 26 to 28 min per speaker |
-| LatentSync 1.5 rendering, 202 frames | 698 to 713 s |
-| Wav2Lip rendering, 197 frames | about 53 s |
-| SadTalker rendering, 200 frames | about 289 s |
-
-Expect shorter times on an L40S. We have not measured them.
-
-## Reproducing the tables from the released logs (CPU only)
+4. Make the video.
 
 ```bash
-unzip results.zip
-pip install numpy pandas scipy
-python scripts/reproduce_tables.py --results results --out tables_out
+python easy/privfedtalk_easy.py render --photo me.jpg --audio speech.wav --out talk.mp4 --consent
 ```
 
-This rebuilds Table I (`table1_three_seed.csv`), Table II (`table2_five_arm_means.csv`, `table2_five_arm_contrasts.csv`), Table III (`table3_ablation.csv`) and the LatentSync transfer contrasts from the per-query metrics, with paired t 95% intervals and exact sign-flip p values. It matches the CSV files in `results/paper_tables/`.
+`--consent` means that the person in the photo is you or has agreed. Every video gets the words "AI-generated video" in the corner. If the lips come late, add `--shift 1` or `--shift 2`. If they come early, use `--shift -1` or `--shift -2`.
 
-Table IV parameter and FLOP counts (CPU, a few seconds, random weights):
+## Train it on yourself
+
+This is the step that teaches the model one person's mouth.
+
+1. Record about 60 seconds of yourself. Look at the camera, talk normally, keep your face in view and use good light.
+
+2. Train. In the paper this took about 2.3 minutes on a T4 GPU. A CPU is too slow for the full training.
 
 ```bash
-python scripts/compute_complexity.py --unet-config models/musetalkV15/musetalk.json
-python scripts/compute_complexity.py --unet-config models/musetalkV15/musetalk.json --layers 16   # ablation arm
+python easy/privfedtalk_easy.py train --video me.mp4 --out my_addon.pt --consent
 ```
 
-## Studies added in this revision (all CPU)
+3. Use your add-on.
 
-| Study | What it tests | How to rerun |
+```bash
+python easy/privfedtalk_easy.py render --photo me.jpg --audio speech.wav --addon my_addon.pt --out talk.mp4 --consent
+```
+
+Take the photo from the same day as the video if you can. The add-on helps most when the new video looks like the training video.
+
+Your video, photo and add-on stay on your computer. The easy script uses the training recipe of the paper but a simpler face finder, so its numbers will differ a little from the paper. We tested all three commands on a CPU, the training only with a few steps. The full training with this script has not been run on a GPU yet. The code of the paper's own runs is described in [docs/REPRODUCE.md](docs/REPRODUCE.md).
+
+## Put it into your own program
+
+The simplest way is to call the script from your program.
+
+```python
+import subprocess
+subprocess.run(["python", "easy/privfedtalk_easy.py", "render", "--photo", "me.jpg", "--audio", "speech.wav",
+                "--addon", "my_addon.pt", "--out", "talk.mp4", "--consent"], check=True)
+```
+
+If you already run MuseTalk 1.5, add the trained numbers to its U-Net once. After that it runs at its normal speed.
+
+```python
+import torch
+addon = torch.load("my_addon.pt", map_location="cpu", weights_only=True)["state"]
+with torch.no_grad():
+    for name, x in addon.items():
+        w = unet.get_submodule(name).weight          # unet is your loaded MuseTalk 1.5 U-Net
+        w += (x["B"] @ x["A"] / 4).to(w)
+```
+
+## Ask for our checkpoints
+
+You do not need our checkpoints for your own face. An add-on fits one person: in our test, another person's add-on gave less than half of the gain. The checkpoints of the study belong to the speakers in it and are personal data, so they are not public.
+
+If you need them to check our research, write to reachme@soumyamazumdar.com and say:
+
+1. your name and institute
+2. what you want to do with them
+3. which study and which seed you need
+4. that you will not pass them on, and will not make videos of the speakers for anything other than this check
+
+Please wait for a written yes. We may say no. The public MuseTalk weights come from [its own page](https://huggingface.co/TMElyralab/MuseTalk) and need no permission from us.
+
+## Against other generators
+
+Five measures were fixed in advance: picture, timing, mouth shape, identity and steadiness.
+
+| Compared with | Better | About equal | Worse | Cannot tell |
+|---|---|---|---|---|
+| VideoReTalking | 4 | 0 | 0 | 1 |
+| SadTalker | 3 | 0 | 0 | 2 |
+| Wav2Lip | 2 | 0 | 0 | 3 |
+| Frozen MuseTalk 1.5 | 2 | 2 | 0 | 1 |
+| LatentSync 1.5 | 1 | 0 | 0 | 4 |
+
+PrivFedTalk had one minute of each person's video and the others did not. It is not shown to be better than LatentSync 1.5, which took about ten times as long to make the same video (709 s against 69 s on a T4).
+
+## Datasets
+
+| Dataset | How this project used it | License of the dataset |
 |---|---|---|
-| R16 timing calibration (held-out, prospective) | per-speaker audio-video lag estimated on one query and applied to the other | `python analysis/r16_timing_calibration.py --scores <4 R15 SCORE dirs> --qualification r15_sync_qualification.json --out r16out` (protocol: `configs/r16/`) |
-| R18 adapter linkability and DP sweep | can a shared adapter be traced to its owner; how much Gaussian noise breaks the link | put the 96 R15 adapter `.pt` files in `~/r18ck`, then `python analysis/r18_linkability_run.py clean` and `python analysis/r18_linkability_run.py <0..15>` (needs `privacy/` on the path; torch not required) |
-| Privacy mechanisms | user-level DP with Rényi accounting, analytic Gaussian, pairwise-mask secure aggregation | `python tests/test_privacy.py` (synthetic test fixtures only) |
-| R19 five-metric comparison | locked protocol in `configs/r19/`; needs GPU renders of the comparators on the held-out cohort | not yet run |
+| [HDTF](https://github.com/MRzzm/HDTF) | every result of version 2 in the paper and on this page | CC BY 4.0 |
+| [RAVDESS](https://zenodo.org/records/1188976) | small early checks only, for example whether the timing score works on frozen MuseTalk (2 speakers, together with 2 speakers of CREMA-D, 40 clips). In 39 of the 40 clips the best timing was within two frames of zero. Not part of the paper's results | CC BY-NC-SA 4.0 |
+| [LRS3](https://mm.kaist.ac.kr/datasets/lip_reading/) | version 1 only. Those results are not valid | research use, see its own terms |
 
-`notebooks/PrivFedTalk_R16_R18_CPU_Audit.ipynb` runs R16 and R18 inside a private Kaggle session (built by `notebooks/build_r16_r18_notebook.py`, smoke-tested on synthetic fixtures). The paper's R16 and R18 numbers were produced with the scripts in `analysis/` on the authors' machine, not with this notebook.
+So the results of version 2 are shown for HDTF only. Whether they hold on RAVDESS or LRS3 has not been tested. No dataset files are included here. Please get each one from its owner and follow its license.
 
-All data figures of the paper are regenerated by `python scripts/make_figures.py --results results --out figures`.
+## What it costs
 
-## Privacy statement
+| Item | Value |
+|---|---|
+| Trained parameters | 64,000 of 849.9 million |
+| Add-on file | 256 kB |
+| Training for one person | about 2.3 minutes on a T4 |
+| GPU memory | about 4 GiB, up to 13.8 GiB in the first run |
+| Extra work per frame after merging | none |
 
-Raw video and audio stay on the client in the training protocol, and only adapter parameters are exchanged in the federated study. `privacy/` implements user-level DP (clipping, Gaussian noise, Rényi and analytic-Gaussian accounting) and pairwise-mask secure aggregation without dropout recovery. They were evaluated analytically and through the R18 audit; no training run used them. R18 shows that an adapter identifies its owner, so treat adapters as personal data and keep them on the device.
+## What did not work
 
-## Pretrained checkpoints
+- Sharing through a server (FedAvg, FedProx, ISFA) kept less than 10% of the gain that each person gets alone. This was tested with eight clients.
+- An add-on is not anonymous. Each of the 96 add-ons could be matched to another one from the same person's recording.
+- Three new training losses were tried to bring back the lost mouth movement. None passed the rule set in advance.
+- It is not real time in our setup (2.9 frames per second on a T4).
+- No viewers have rated the videos, and only four people were tested on a second recording.
 
-Adapter checkpoints (.pt) and the cohort mapping file are not published. They are given on request by email to reachme@soumyamazumdar.com. Please include your name and affiliation, the intended use, the study and seed you need (for example R7.13 seed 42, all eight speakers), and confirmation that you will not redistribute the weights or use them to generate video of the speakers outside research evaluation.
+## Check the numbers yourself
+
+No GPU is needed for this.
+
+```bash
+git clone https://github.com/mazumdarsoumya/PrivFedTalk.git
+cd PrivFedTalk
+pip install numpy pandas scipy matplotlib
+unzip results/results.zip -d released
+python scripts/reproduce_tables.py --results released/results --out tables_out
+python scripts/make_figures.py --results released/results --out figures
+python tests/test_privacy.py
+```
+
+Training, rendering, exact versions and the names of the studies are in [docs/REPRODUCE.md](docs/REPRODUCE.md). The check that the trained weights were really loaded is in [integrity/MODEL_INTEGRITY_AUDIT.md](integrity/MODEL_INTEGRITY_AUDIT.md).
+
+## The two versions of the paper
+
+| | Version 1 | Version 2 |
+|---|---|---|
+| Where | [arXiv:2604.08037v1](https://arxiv.org/abs/2604.08037v1), April 2026 | [arXiv:2604.08037](https://arxiv.org/abs/2604.08037), being submitted, December 2026 |
+| Title | PrivFedTalk: Privacy-Aware Federated Diffusion with Identity-Stable Adapters for Personalized Talking-Head Generation | PrivFedTalk: Personalize Talking Heads Locally, Calibrate Timing, and Measure Federated Utility and Adapter Privacy |
+| Generator | run by mistake without trained weights | public MuseTalk 1.5 with checked weights |
+| Data | LRS3 | HDTF, 8 speakers to build and 32 others to test |
+| Privacy noise | set to zero in the saved runs | measured at several levels |
+| Main message | not supported by valid results | train on the device, correct the timing, do not share the add-on |
+| Can the results be used? | No | Yes |
+| Code | tag `v1-superseded-2026-04` | this branch |
+
+Version 1 will stay readable on arXiv. If only version 1 is listed there, use the results in this repository. Do not use the tables, code or checkpoints of version 1.
+
+## Use it responsibly
+
+A personal talking-face model can be used to imitate someone. Train it only with the consent of the person shown, treat the add-on as personal data, delete it when asked, and label the video as synthetic. Recordings, generated videos of the study speakers and add-ons are not published here. The only talking video on this page shows an author.
 
 ## Citation
 
 ```bibtex
 @misc{mazumdar2026privfedtalk,
-  author       = {Mazumdar, Soumya and Rakesh, V. K. and Samanta, T.},
-  title        = {{PrivFedTalk}: Client-Local Low-Rank Personalization of a Frozen Talking-Head Generator, with a Federated Adapter-Aggregation Study},
-  note         = {Submitted to IEEE Transactions on Multimedia},
-  year         = {2026}
+  author = {Mazumdar, Soumya and Rakesh, Vineet Kumar and Samanta, Tapas},
+  title  = {{PrivFedTalk}: Personalize Talking Heads Locally, Calibrate Timing, and Measure Federated Utility and Adapter Privacy},
+  note   = {Manuscript},
+  year   = {2026}
 }
 ```
 
-## License
-
-MIT for the code in this repository. Third-party models and datasets keep their own licences.
+Code: MIT license. Third-party models and datasets keep their own licenses. Contact: reachme@soumyamazumdar.com

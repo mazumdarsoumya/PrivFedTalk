@@ -1,0 +1,102 @@
+{
+ "seed": 42,
+ "queries": [
+  "query1",
+  "query2"
+ ],
+ "reference_label": "ref",
+ "runs": [
+  {
+   "name": "ref",
+   "rank": 4,
+   "layers": 10,
+   "support_seconds": 60,
+   "tdc_weight": 0.0,
+   "align": false,
+   "range_weight": 0.0,
+   "snapshots": {
+    "256": "ref"
+   }
+  },
+  {
+   "name": "align",
+   "rank": 4,
+   "layers": 10,
+   "support_seconds": 60,
+   "tdc_weight": 0.0,
+   "align": true,
+   "range_weight": 0.0,
+   "snapshots": {
+    "256": "align"
+   }
+  },
+  {
+   "name": "range",
+   "rank": 4,
+   "layers": 10,
+   "support_seconds": 60,
+   "tdc_weight": 0.0,
+   "align": false,
+   "range_weight": 0.5,
+   "snapshots": {
+    "256": "range"
+   }
+  },
+  {
+   "name": "align_range",
+   "rank": 4,
+   "layers": 10,
+   "support_seconds": 60,
+   "tdc_weight": 0.0,
+   "align": true,
+   "range_weight": 0.5,
+   "snapshots": {
+    "256": "align_range"
+   }
+  }
+ ],
+ "lag_grid": [
+  -5,
+  -4,
+  -3,
+  -2,
+  -1,
+  0,
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "clip_norm": 0.73,
+ "noise_seed": 26026,
+ "dp": [
+  {
+   "label": "dp_clip",
+   "sigma": 0.0
+  },
+  {
+   "label": "dp_s0001",
+   "sigma": 0.001
+  },
+  {
+   "label": "dp_s001",
+   "sigma": 0.01
+  },
+  {
+   "label": "dp_s003",
+   "sigma": 0.03
+  },
+  {
+   "label": "dp_eps128",
+   "sigma": 0.08100114079797528
+  },
+  {
+   "label": "dp_eps16",
+   "sigma": 0.3441774284963973
+  }
+ ],
+ "dp_queries": [
+  "query1"
+ ]
+}
