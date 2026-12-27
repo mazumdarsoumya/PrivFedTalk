@@ -15,7 +15,7 @@ def table(tex, label): b = tex[tex.index('\\label{' + label + '}'):]; b = b[:b.i
 def nums(s): return re.findall(r'[-+]?\d*\.\d+|[-+]?\d+', s)
 C = lambda p: list(csv.DictReader(open(p)))
 # Table II (R15), per-speaker rows are released rounded for NMLE and mouth PSNR change
-r = C(T / 'r15_per_speaker.csv'); d = [float(x['lora_nmle']) - float(x['frozen_nmle']) for x in r]; t = {x[0].split(' $')[0]: x for x in table(main, 'tab:r15')}; w = t['NMLE']
+r = C(T / 'r15_per_speaker.csv'); d = [float(x['lora_nmle']) - float(x['frozen_nmle']) for x in r]; t = {x[0].split(' $')[0]: x for x in table(main, 'tab:local_efficacy')}; w = t['NMLE']
 eq('R15 frozen NMLE', w[1], np.mean([float(x['frozen_nmle']) for x in r])); eq('R15 adapted NMLE', w[2], np.mean([float(x['lora_nmle']) for x in r]))
 for a, b, m in zip([w[3]] + nums(w[4]), ci(d), ('change', 'low', 'high')): eq('R15 NMLE ' + m, a, b)
 eq('R15 NMLE improved', w[5].split('/')[0], sum(x < 0 for x in d)); d = [float(x['mouth_psnr_change_db']) for x in r]; w = t['Mouth PSNR (dB)']
