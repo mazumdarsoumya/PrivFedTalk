@@ -10,9 +10,9 @@ Note: there are two versions of this paper. The results of version 1 (April 2026
 
 ## See the timing problem
 
-![Mouth opening of the real recording and of the output, before and after the timing correction](docs/media/mouth_timing.gif)
+![Mouth opening of the real recording and of the output, before and after the timing correction](docs/media/mouth_timing.png)
 
-The black line is how far the real mouth is open. The blue line is the mouth that PrivFedTalk made, for a new speaker (020), played at half speed. The lips come two frames off. Moving the video by two frames brings the lines closer (correlation 0.40 to 0.45 on this clip). The blue line also stays lower than the black one, because the add-on makes the mouth move a little less than in real life. These are measured values, and the same clip is shown in the paper. There is also an [mp4 version](docs/media/mouth_timing.mp4).
+The black line is how far the real mouth is open. The blue line is the mouth that PrivFedTalk made, for a new speaker (020). The lips come two frames off. Moving the video by two frames brings the lines closer (correlation 0.40 to 0.45 on this clip). The blue line also stays lower than the black one, because the add-on makes the mouth move a little less than in real life. These are measured values, and the same clip is shown in the paper.
 
 ## Results on people the method had never been tuned on
 
@@ -41,12 +41,6 @@ From left to right for each person: real frame, frozen MuseTalk, personalized, p
 The same moments from five generators. LatentSync 1.5 and VideoReTalking show sharper lips and teeth in several frames.
 
 All columns except "Real" are synthetic. The frames are cropped or generated from the public [HDTF dataset](https://github.com/MRzzm/HDTF) (CC BY 4.0). The people shown did not take part in this project and do not endorse it.
-
-## A video made from one photo
-
-![Talking video made from one photo of the first author](docs/media/photo_demo.gif)
-
-[Watch it with sound (mp4)](docs/media/photo_demo.mp4). This is real output of the script below, made from one photo of Soumya Mazumdar, who agreed to it. The voice is a computer voice. No add-on was used, because one photo is not enough to train one. You can see what is then missing: the model does not know his beard and blurs it.
 
 ## Try it with your own photo
 
@@ -77,7 +71,7 @@ python easy/privfedtalk_easy.py render --photo me.jpg --audio speech.wav --out t
 
 ## Train it on yourself
 
-This is the step that teaches the model one person's mouth.
+This is the step that teaches the model one person's mouth. With only a photo and no training, details such as a beard can come out blurred.
 
 1. Record about 60 seconds of yourself. Look at the camera, talk normally, keep your face in view and use good light.
 
@@ -206,7 +200,7 @@ Version 1 will stay readable on arXiv. If only version 1 is listed there, use th
 
 ## Use it responsibly
 
-A personal talking-face model can be used to imitate someone. Train it only with the consent of the person shown, treat the add-on as personal data, delete it when asked, and label the video as synthetic. Recordings, generated videos of the study speakers and add-ons are not published here. The only talking video on this page shows an author.
+A personal talking-face model can be used to imitate someone. Train it only with the consent of the person shown, treat the add-on as personal data, delete it when asked, and label the video as synthetic. Recordings, generated videos and add-ons are not published here.
 
 ## Citation
 
